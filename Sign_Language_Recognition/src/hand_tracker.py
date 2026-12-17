@@ -2,6 +2,8 @@
 from pathlib import Path
 
 import mediapipe as mp
+from mediapipe.tasks import python
+from mediapipe.tasks.python import vision
 
 
 class HandTracker:
@@ -19,20 +21,21 @@ class HandTracker:
                 f"MediaPipe task model not found: {model_path}\n"
                 "Download the Hand Landmarker .task model; see README.md."
             )
-        base_options = mp.tasks.BaseOptions(model_asset_path=str(model_path))
-        options = mp.tasks.vision.HandLandmarkerOptions(
+
+        base_options = python.BaseOptions(model_asset_path=str(model_path))
+        options = vision.HandLandmarkerOptions(
             base_options=base_options,
-            running_mode=mp.tasks.vision.RunningMode.VIDEO,
+            running_mode=vision.RunningMode.VIDEO,
             num_hands=num_hands,
             min_hand_detection_confidence=min_detection,
             min_hand_presence_confidence=min_presence,
             min_tracking_confidence=min_tracking,
         )
-        self._tracker = mp.tasks.vision.HandLandmarker.create_from_options(options)
+        self._tracker = vision.HandLandmarker.create_from_options(options)
         self._last_timestamp = -1
 
     def detect(self, rgb_frame, timestamp_ms):
-        # MediaPipe VIDEO mode requires monotonically increasing timestamps.
+        # VIDEO mode requires a strictly increasing timestamp per task instance.
         timestamp_ms = max(int(timestamp_ms), self._last_timestamp + 1)
         self._last_timestamp = timestamp_ms
         image = mp.Image(image_format=mp.ImageFormat.SRGB, data=rgb_frame)

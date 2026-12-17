@@ -1,0 +1,14 @@
+# Downloaded IMDb dataset (downloaded automatically by preprocess.py)
+dataset/
+aclImdb_v1.tar.gz
+
+# Trained model checkpoint (can be large; generate locally)
+models/*.pth
+!models/.gitkeep
+
+# Python and local environments
+__pycache__/
+*.py[cod]
+venv/
+.venv/
+.env

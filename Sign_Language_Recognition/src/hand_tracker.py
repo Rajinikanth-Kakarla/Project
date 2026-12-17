@@ -5,7 +5,14 @@ import mediapipe as mp
 
 
 class HandTracker:
-    def __init__(self, model_path, num_hands=2, min_detection=0.5, min_presence=0.5, min_tracking=0.5):
+    def __init__(
+        self,
+        model_path,
+        num_hands=2,
+        min_detection=0.5,
+        min_presence=0.5,
+        min_tracking=0.5,
+    ):
         model_path = Path(model_path)
         if not model_path.is_file():
             raise FileNotFoundError(
@@ -22,8 +29,12 @@ class HandTracker:
             min_tracking_confidence=min_tracking,
         )
         self._tracker = mp.tasks.vision.HandLandmarker.create_from_options(options)
+        self._last_timestamp = -1
 
     def detect(self, rgb_frame, timestamp_ms):
+        # MediaPipe VIDEO mode requires monotonically increasing timestamps.
+        timestamp_ms = max(int(timestamp_ms), self._last_timestamp + 1)
+        self._last_timestamp = timestamp_ms
         image = mp.Image(image_format=mp.ImageFormat.SRGB, data=rgb_frame)
         return self._tracker.detect_for_video(image, timestamp_ms)
 

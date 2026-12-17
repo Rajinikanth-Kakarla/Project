@@ -99,9 +99,9 @@ Sign_Language_Recognition/
 
 Run the preprocessing unit tests from this directory:
 
-\`\`\`bash
+```bash
 pytest -q
-\`\`\`
+```
 
 ## Limitations and responsible use
 

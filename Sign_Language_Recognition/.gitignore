@@ -1,0 +1,16 @@
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.env
+assets/*.task
+data/sequences/**/*.npz
+models/*.keras
+models/*.h5
+models/*.json
+outputs/*.png
+.DS_Store
+!assets/.gitkeep
+!data/sequences/.gitkeep
+!models/.gitkeep
+!outputs/.gitkeep

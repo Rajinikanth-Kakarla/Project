@@ -33,7 +33,9 @@ def main():
                 rgb = cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)
                 result = tracker.detect(rgb, int(time.monotonic() * 1000))
                 if result.hand_landmarks:
-                    features = extract_frame_features(result.hand_landmarks, result.handedness)
+                    features = extract_frame_features(
+                        result.hand_landmarks, result.handedness
+                    )
                 else:
                     features = np.zeros(126, dtype=np.float32)
                 history.append(features)
@@ -41,22 +43,32 @@ def main():
 
                 text = "Show a trained gesture"
                 if len(history) == SEQUENCE_LENGTH:
-                    ranked = predict_sequence(model, labels, list(history))
-                    label, confidence = ranked[0]
+                    label, confidence = predict_sequence(
+                        model, labels, list(history)
+                    )[0]
                     recent_predictions.append((label, confidence))
-                    stable_label = max(set(p[0] for p in recent_predictions),
-                                       key=lambda value: sum(p[1] for p in recent_predictions if p[0] == value))
-                    stable_scores = [p[1] for p in recent_predictions if p[0] == stable_label]
+                    totals = {}
+                    for predicted_label, score in recent_predictions:
+                        totals[predicted_label] = totals.get(predicted_label, 0.0) + score
+                    stable_label = max(totals, key=totals.get)
+                    stable_scores = [
+                        score for predicted_label, score in recent_predictions
+                        if predicted_label == stable_label
+                    ]
                     stable_confidence = float(np.mean(stable_scores))
                     if stable_confidence >= CONFIDENCE_THRESHOLD:
                         text = f"{stable_label} ({stable_confidence:.0%})"
                     else:
                         text = "Uncertain — try again"
 
-                cv2.putText(frame, text, (16, 40), cv2.FONT_HERSHEY_SIMPLEX,
-                            0.9, (40, 220, 40), 2, cv2.LINE_AA)
-                cv2.putText(frame, "Q: quit", (16, frame.shape[0] - 18),
-                            cv2.FONT_HERSHEY_SIMPLEX, 0.55, (230, 230, 230), 1)
+                cv2.putText(
+                    frame, text, (16, 40), cv2.FONT_HERSHEY_SIMPLEX,
+                    0.9, (40, 220, 40), 2, cv2.LINE_AA
+                )
+                cv2.putText(
+                    frame, "Q: quit", (16, frame.shape[0] - 18),
+                    cv2.FONT_HERSHEY_SIMPLEX, 0.55, (230, 230, 230), 1
+                )
                 cv2.imshow("Sign Language Gesture Recognition", frame)
                 if cv2.waitKey(1) & 0xFF == ord("q"):
                     break

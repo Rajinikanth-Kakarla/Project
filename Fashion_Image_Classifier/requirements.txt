@@ -1,0 +1,4 @@
+# Install the latest stable TensorFlow compatible with your Python/platform.
+tensorflow
+numpy
+Pillow

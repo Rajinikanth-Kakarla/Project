@@ -1,0 +1,8 @@
+# Latest compatible stable releases; see official install docs for platform-specific GPU support.
+tensorflow
+mediapipe
+opencv-python
+numpy
+scikit-learn
+matplotlib
+pytest

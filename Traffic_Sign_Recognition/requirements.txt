@@ -1,6 +1,0 @@
-# Latest compatible stable TensorFlow release from PyPI
-tensorflow
-numpy
-scikit-learn
-matplotlib
-Pillow

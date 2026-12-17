@@ -26,11 +26,9 @@ def main():
     sequence_number = len(list(output_dir.glob("*.npz")))
     camera = cv2.VideoCapture(args.camera)
     if not camera.isOpened():
-        raise RuntimeError("Could not open camera. Check camera permissions or --camera index.")
+        raise RuntimeError("Could not open camera. Check permissions or --camera index.")
 
-    captured = 0
-    sequence = []
-    recording = False
+    captured, sequence, recording = 0, [], False
     try:
         with HandTracker(HAND_MODEL_PATH) as tracker:
             print("Press SPACE to record a sequence; Q to quit.")
@@ -41,43 +39,32 @@ def main():
                 frame = cv2.flip(frame, 1)
                 rgb = cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)
                 result = tracker.detect(rgb, int(time.monotonic() * 1000))
-
-                if result.hand_landmarks:
-                    features = extract_frame_features(
-                        result.hand_landmarks, result.handedness
-                    )
-                else:
-                    features = np.zeros(126, dtype=np.float32)
+                features = (
+                    extract_frame_features(result.hand_landmarks, result.handedness)
+                    if result.hand_landmarks else np.zeros(126, dtype=np.float32)
+                )
 
                 if recording:
                     sequence.append(features)
-                    cv2.putText(
-                        frame, f"Recording {len(sequence)}/{SEQUENCE_LENGTH}",
-                        (12, 32), cv2.FONT_HERSHEY_SIMPLEX, 0.8, (40, 220, 40), 2
-                    )
+                    cv2.putText(frame, f"Recording {len(sequence)}/{SEQUENCE_LENGTH}",
+                                (12, 32), cv2.FONT_HERSHEY_SIMPLEX, 0.8, (40, 220, 40), 2)
                     if len(sequence) >= SEQUENCE_LENGTH:
                         file_path = output_dir / f"sample_{sequence_number:05d}.npz"
-                        np.savez_compressed(
-                            file_path, sequence=np.asarray(sequence, dtype=np.float32)
-                        )
+                        np.savez_compressed(file_path, sequence=np.asarray(sequence, dtype=np.float32))
                         sequence_number += 1
                         captured += 1
-                        sequence = []
-                        recording = False
+                        sequence, recording = [], False
                         print(f"Saved {captured}/{args.samples}: {file_path.name}")
                 else:
-                    cv2.putText(
-                        frame, f"{label} | {captured}/{args.samples} | SPACE to record",
-                        (12, 32), cv2.FONT_HERSHEY_SIMPLEX, 0.65, (240, 240, 240), 2
-                    )
+                    cv2.putText(frame, f"{label} | {captured}/{args.samples} | SPACE to record",
+                                (12, 32), cv2.FONT_HERSHEY_SIMPLEX, 0.65, (240, 240, 240), 2)
 
                 cv2.imshow("Sign sequence collector", frame)
                 key = cv2.waitKey(1) & 0xFF
                 if key == ord("q"):
                     break
                 if key == ord(" ") and not recording:
-                    sequence = []
-                    recording = True
+                    sequence, recording = [], True
     finally:
         camera.release()
         cv2.destroyAllWindows()

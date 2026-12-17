@@ -43,12 +43,24 @@ def load_sequences(data_dir):
 
 def make_datasets(data_dir, batch_size=BATCH_SIZE):
     x, y, class_names = load_sequences(data_dir)
-    counts = np.bincount(y)
-    if len(counts) != len(class_names) or np.min(counts) < 2:
+    counts = np.bincount(y, minlength=len(class_names))
+    if np.min(counts) < 2:
         raise ValueError("Each class needs at least two samples for stratified splitting.")
 
+    # Ensure validation can contain at least one sample per class while
+    # retaining at least one training sample per class.
+    validation_count = max(
+        int(np.ceil(len(y) * VALIDATION_SPLIT)),
+        len(class_names),
+    )
+    if validation_count > len(y) - len(class_names):
+        raise ValueError(
+            "Not enough sequences for a stratified train/validation split. "
+            "Collect more samples per gesture class."
+        )
+
     x_train, x_val, y_train, y_val = train_test_split(
-        x, y, test_size=VALIDATION_SPLIT,
+        x, y, test_size=validation_count,
         random_state=RANDOM_SEED, stratify=y,
     )
     train_ds = tf.data.Dataset.from_tensor_slices((x_train, y_train))

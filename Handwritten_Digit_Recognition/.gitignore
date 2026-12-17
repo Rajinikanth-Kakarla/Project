@@ -1,0 +1,15 @@
+# Python
+dataset/
+__pycache__/
+*.py[cod]
+venv/
+__pycache__/
+*.py[cod]
+venv/
+.env
+
+# Dataset cache
+Handwritten_Digit_Recognition/dataset/
+
+# Keep trained model weights if you want to share them
+# Do not ignore *.pth

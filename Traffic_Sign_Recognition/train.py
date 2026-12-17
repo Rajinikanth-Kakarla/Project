@@ -5,8 +5,13 @@ import json
 import tensorflow as tf
 
 from src.config import (
-    CLASS_NAMES_PATH, DEFAULT_DATA_DIR, EPOCHS if False else INITIAL_EPOCHS,
-    FINE_TUNE_EPOCHS, FINE_TUNE_LEARNING_RATE, MODEL_DIR, MODEL_PATH,
+    CLASS_NAMES_PATH,
+    DEFAULT_DATA_DIR,
+    FINE_TUNE_EPOCHS,
+    FINE_TUNE_LEARNING_RATE,
+    INITIAL_EPOCHS,
+    MODEL_DIR,
+    MODEL_PATH,
     RANDOM_SEED,
 )
 from src.data import load_splits
@@ -42,7 +47,12 @@ def main():
 
     model, backbone = build_model(num_classes=len(class_names))
     model.summary()
-    model.fit(train_ds, validation_data=val_ds, epochs=args.epochs, callbacks=make_callbacks())
+    model.fit(
+        train_ds,
+        validation_data=val_ds,
+        epochs=args.epochs,
+        callbacks=make_callbacks(),
+    )
 
     if args.fine_tune:
         print("\nStarting fine-tuning of upper MobileNetV2 layers...")
@@ -55,7 +65,6 @@ def main():
             callbacks=make_callbacks(),
         )
 
-    # Restore the best validation checkpoint and write the final artifact.
     best_model = tf.keras.models.load_model(MODEL_PATH)
     best_model.save(MODEL_PATH)
     print(f"Model saved to: {MODEL_PATH}")

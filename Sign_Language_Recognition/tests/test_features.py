@@ -12,7 +12,7 @@ def test_fit_sequence_pads_short_sequences():
 
     assert result.shape == (SEQUENCE_LENGTH, FEATURES_PER_FRAME)
     np.testing.assert_array_equal(result[:5], frames)
-    np.testing.assert_array_equal(result[5:], 0.0)
+    assert np.all(result[5:] == 0.0)
 
 
 def test_fit_sequence_samples_long_sequences_uniformly():

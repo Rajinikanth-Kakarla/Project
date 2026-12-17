@@ -95,6 +95,14 @@ Sign_Language_Recognition/
 └── requirements.txt
 ```
 
+## Tests
+
+Run the preprocessing unit tests from this directory:
+
+\`\`\`bash
+pytest -q
+\`\`\`
+
 ## Limitations and responsible use
 
 - This is a user-defined gesture classifier, not a general ASL/ISL or other natural sign-language translator.

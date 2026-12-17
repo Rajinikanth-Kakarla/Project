@@ -6,7 +6,9 @@ from src.config import FEATURES_PER_FRAME, LANDMARKS_PER_HAND, NUM_HANDS
 
 def _normalize_hand(landmarks):
     """Normalize 21 xyz points relative to wrist and hand scale."""
-    points = np.asarray([[point.x, point.y, point.z] for point in landmarks], dtype=np.float32)
+    points = np.asarray(
+        [[point.x, point.y, point.z] for point in landmarks], dtype=np.float32
+    )
     points = points - points[0:1]
     scale = float(np.max(np.linalg.norm(points[:, :2], axis=1)))
     if scale > 1e-6:
@@ -15,10 +17,10 @@ def _normalize_hand(landmarks):
 
 
 def extract_frame_features(hand_landmarks, handedness):
-    """Return a fixed 126-value vector, ordered left hand then right hand."""
+    """Return a fixed 126-value vector ordered by anatomical side."""
     features = np.zeros((NUM_HANDS, LANDMARKS_PER_HAND * 3), dtype=np.float32)
-    for landmarks, category in zip(hand_landmarks, handedness):
-        side = category[0].category_name.lower() if category else ""
+    for landmarks, categories in zip(hand_landmarks, handedness):
+        side = categories[0].category_name.lower() if categories else ""
         slot = 0 if side == "left" else 1
         features[slot] = _normalize_hand(landmarks)
     return features.reshape(FEATURES_PER_FRAME)
